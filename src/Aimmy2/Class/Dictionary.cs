@@ -122,7 +122,7 @@ namespace Aimmy2.Class
             { "Prediction Method", "Kalman Filter" },
             { "Detection Area Type", "Closest to Center Screen" },
             { "Aiming Boundaries Alignment", "Center" },
-            { "Mouse Movement Method", "Mouse Event" },
+            { "Mouse Movement Method", "SendInput" },
             { "Screen Capture Method", "DirectX" },
             { "Tracer Position", "Bottom" },
             { "Movement Path", "Cubic Bezier" },

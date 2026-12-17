@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hardened `Cs2GsiService` with bounded concurrent client slots (`SemaphoreSlim`), true async I/O timeouts (`CancellationTokenSource`), and `ArrayPool<byte>` buffer reuse.
 
 ### Changed
+- Modularized `MainWindow.xaml.cs` (1,269 lines) into cohesive partial files: `MainWindow.xaml.cs` (lifecycle & initialization), `MainWindow.Actions.cs` (menu, toggles, keybinds & UI effects), and `MainWindow.Configuration.cs` (config loading & sync).
+- Converged default `Mouse Movement Method` from legacy `Mouse Event` to standard `SendInput` across `Dictionary.cs` and all preset configs.
 - Reduced `RcsCoordinator` idle CPU wakeups (50ms when disabled, 20ms when no active weapon).
 - Fixed final nullable annotation in `StreamGuardManager.FindParentWindow` call site.
 
