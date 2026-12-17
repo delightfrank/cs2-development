@@ -1,0 +1,67 @@
+name: GitFlow & Hygiene Guard
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches:
+      - main
+      - develop
+
+jobs:
+  gitflow-guard:
+    name: GitFlow & Hygiene Guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check GitFlow branch direction
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          echo "Base: $BASE_REF, Head: $HEAD_REF"
+          if [ "$BASE_REF" = "main" ]; then
+            if ! [[ "$HEAD_REF" =~ ^(release|hotfix)/.+ ]]; then
+              echo "::error::Only release/* or hotfix/* branches can merge into main."
+              exit 1
+            fi
+          elif [ "$BASE_REF" = "develop" ]; then
+            if ! [[ "$HEAD_REF" =~ ^(feature|bugfix|release|hotfix|chore)/.+ ]]; then
+              echo "::error::Only feature/*, bugfix/*, release/*, hotfix/*, or chore/* branches can merge into develop."
+              exit 1
+            fi
+          fi
+
+      - name: Check Conventional Commit PR title
+        shell: bash
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "PR Title: $PR_TITLE"
+          if ! [[ "$PR_TITLE" =~ ^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._-]+\))?!?:[[:space:]].+ ]]; then
+            echo "::error::PR title must follow Conventional Commits: <type>(<scope>): <subject>"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for forbidden binaries and large files
+        shell: bash
+        run: |
+          fail=0
+          while IFS= read -r -d '' file; do
+            case "${file,,}" in
+              *.onnx|*.exe|*.dll|*.pdb|*.zip|*.7z|*.rar)
+                echo "::error::Forbidden binary/archive tracked in Git: $file"
+                fail=1
+                ;;
+            esac
+            if [ -f "$file" ]; then
+              size=$(wc -c < "$file")
+              if [ "$size" -gt 10485760 ]; then
+                echo "::error::Tracked file exceeds 10 MB ($size bytes): $file"
+                fail=1
+              fi
+            fi
+          done < <(git ls-files -z)
+          exit $fail

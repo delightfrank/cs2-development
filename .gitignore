@@ -1,0 +1,29 @@
+# Binaries & Models (published via GitHub Releases, never committed to Git)
+*.exe
+*.dll
+*.pdb
+*.lib
+*.so
+*.dylib
+*.onnx
+
+# Archives & Build/Release Staging
+*.zip
+*.7z
+*.rar
+dist/
+build/
+out/
+runtimes/
+_tmp_extract/
+
+# Logs & Runtime Files
+*.log
+debug.txt
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
+.idea/
