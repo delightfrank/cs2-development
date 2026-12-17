@@ -1,0 +1,55 @@
+<UserControl x:Class="Aimmy2.Controls.RcsMenuControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+    <ScrollViewer x:Name="RcsMenu"
+                  VerticalScrollBarVisibility="Auto"
+                  PanningMode="VerticalOnly">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <StackPanel x:Name="RSP1"
+                        Grid.Column="0"
+                        Margin="10,0,5,0">
+                <Border Background="#33000000"
+                        BorderBrush="{DynamicResource ThemeColor}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="10,8"
+                        Margin="0,5,0,6">
+                    <StackPanel>
+                        <TextBlock x:Name="RcsStatusLine"
+                                   Text="压枪状态: 未启用"
+                                   Foreground="White"
+                                   FontWeight="SemiBold"
+                                   FontSize="12.5"
+                                   FontFamily="{StaticResource Atkinson Hyperlegible}" />
+                        <TextBlock x:Name="GsiStatusLine"
+                                   Text="GSI 状态: 初始化中..."
+                                   Foreground="#CCFFFFFF"
+                                   FontSize="11.5"
+                                   Margin="0,3,0,0"
+                                   FontFamily="{StaticResource Atkinson Hyperlegible}" />
+                        <TextBlock x:Name="SynergyStatusLine"
+                                   Text="协同模式: 智能协同待命"
+                                   Foreground="#CCFFFFFF"
+                                   FontSize="11.5"
+                                   Margin="0,2,0,0"
+                                   FontFamily="{StaticResource Atkinson Hyperlegible}" />
+                    </StackPanel>
+                </Border>
+                <StackPanel x:Name="RcsControlPanel" />
+                <StackPanel x:Name="FollowRcsPanel" />
+            </StackPanel>
+            <StackPanel x:Name="RSP2"
+                        Grid.Column="1"
+                        Margin="5,0,10,0">
+                <StackPanel x:Name="RcsParamsPanel" />
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

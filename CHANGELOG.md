@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Imported C# / WPF source code under `src/` (`Aimmy2.sln`, `Aimmy2.csproj`, `AILogic/`, `RCS/`, `InputLogic/`, `UISections/`).
+- Added `.NET 8` Windows build verification job (`Build (.NET 8 Windows)`) to `.github/workflows/ci-gitflow.yml`.
 - `CS2_HighFPS_256.cfg` and `CS2_Precision_640.cfg` presets for 256px and 640px models.
 - JSON config & weapon pattern CSV validation in `.github/workflows/ci-gitflow.yml`.
 - One-click installer/updater script (`scripts/install.ps1`) with SHA256 verification.

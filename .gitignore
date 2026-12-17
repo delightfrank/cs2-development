@@ -11,7 +11,7 @@
 *.zip
 *.7z
 *.rar
-dist/
+/dist/
 build/
 out/
 runtimes/
@@ -28,3 +28,9 @@ Thumbs.db
 .vs/
 .vscode/
 .idea/
+
+# .NET Source Build Artifacts
+src/**/bin/
+src/**/obj/
+*.user
+*.suo
