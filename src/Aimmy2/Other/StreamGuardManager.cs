@@ -192,7 +192,7 @@ namespace Aimmy2.Other
             }
         }
         // Find parent window of a UserControl
-        private static Window FindParentWindow(UserControl userControl)
+        private static Window? FindParentWindow(UserControl userControl)
         {
             Window parentWindow = Window.GetWindow(userControl);
             if (parentWindow != null)
