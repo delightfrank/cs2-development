@@ -28,3 +28,9 @@ Thumbs.db
 .vs/
 .vscode/
 .idea/
+
+# .NET Source Build Artifacts
+src/**/bin/
+src/**/obj/
+*.user
+*.suo

@@ -116,3 +116,21 @@ jobs:
               sys.exit(1)
           print("All JSON configs and weapon pattern CSVs are valid.")
           PY
+
+  build-dotnet:
+    name: Build (.NET 8 Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore src/Aimmy2/Aimmy2.csproj
+
+      - name: Build Release
+        run: dotnet build src/Aimmy2/Aimmy2.csproj -c Release --no-restore
