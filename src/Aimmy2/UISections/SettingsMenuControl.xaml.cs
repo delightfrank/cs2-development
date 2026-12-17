@@ -293,7 +293,7 @@ namespace Aimmy2.Controls
                     uiManager.DisplaySelector.RefreshDisplays();
                     LogManager.Log(LogLevel.Info, "显示器列表已刷新。", true);
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
                     LogManager.Log(LogLevel.Error, $"刷新显示器列表失败: {ex.Message}", true);
                 }
