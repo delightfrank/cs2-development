@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `CS2_HighFPS_256.cfg` and `CS2_Precision_640.cfg` presets for 256px and 640px models.
+- JSON config & weapon pattern CSV validation in `.github/workflows/ci-gitflow.yml`.
+- One-click installer/updater script (`scripts/install.ps1`) with SHA256 verification.
+
+### Changed
+- Aligned `CS2_SmoothLock.cfg` (`Sticky Aim Threshold: 85`) with `README.md` and added missing RCS fields.
+- Cleaned float precision artifacts (`NMS IoU Threshold: 0.55`) and reset `bin/toggles.cfg` debug flags to `false`.
+
+### Removed
+- Untracked machine-specific `bin/performance-helper.cfg` and added it to `.gitignore`.
+
 ## [1.0.0] - 2026-12-17
 
 ### Added

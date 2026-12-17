@@ -41,7 +41,9 @@ Aimmy-CN/
 ├── bin/
 │   ├── configs/
 │   │   ├── Default.cfg             # 默认参数配置
-│   │   └── CS2_SmoothLock.cfg      # 适配 416 模型与防丢锁优化的配置预设
+│   │   ├── CS2_SmoothLock.cfg      # 适配 416 模型与防丢锁优化的配置预设
+│   │   ├── CS2_HighFPS_256.cfg     # 适配 256 模型的高帧率低占用预设
+│   │   └── CS2_Precision_640.cfg   # 适配 640 模型的远距离高精度预设
 │   ├── models/                     # ONNX 目标检测模型目录
 │   ├── patterns/                   # 17 把武器弹道 CSV 数据
 │   ├── binding.cfg                 # 快捷键配置
@@ -73,10 +75,14 @@ Aimmy-CN/
 
 ## 四、快速上手
 
-### 1. 运行环境
+### 1. 运行环境与一键安装
 - Windows 10 / 11 (x64)
 - [.NET 8.0 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0)
 - CS2 画面模式设为 **全屏窗口化（Fullscreen Windowed）**，建议以 **管理员身份** 运行 `YmmiaV2.exe`。
+- 可使用仓库自带脚本一键下载并校验最新版程序与模型包：
+  ```powershell
+  .\scripts\install.ps1 -Version latest -InstallDir .\Aimmy-CN
+  ```
 
 ### 2. 加载推荐配置
 1. 启动 `YmmiaV2.exe`，点击左侧第 2 个图标（模型/配置页）；

@@ -20,6 +20,7 @@ _tmp_extract/
 # Logs & Runtime Files
 *.log
 debug.txt
+bin/performance-helper.cfg
 
 # OS & IDE
 .DS_Store
