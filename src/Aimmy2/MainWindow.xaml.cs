@@ -988,8 +988,8 @@ namespace Aimmy2
             for (int i = 0; i < features.Length; i++)
             {
                 Dictionary.toggleState[features[i]] = false;
-                if (toggles[i] != null)
-                    UpdateToggleUI(toggles[i], false);
+                if (toggles[i] is { } toggle)
+                    UpdateToggleUI(toggle, false);
             }
             FollowRcsOverlay.Hide();
             RcsCoordinator.Instance.NotifyStatusChanged();

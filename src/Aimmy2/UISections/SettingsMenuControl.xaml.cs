@@ -293,7 +293,7 @@ namespace Aimmy2.Controls
                     uiManager.DisplaySelector.RefreshDisplays();
                     LogManager.Log(LogLevel.Info, "显示器列表已刷新。", true);
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     LogManager.Log(LogLevel.Error, $"刷新显示器列表失败: {ex.Message}", true);
                 }
@@ -320,7 +320,8 @@ namespace Aimmy2.Controls
 
             //--
             var arrowButton = uiManager.ThemeColorWheel.FindName("ArrowButton") as Button;
-            arrowButton.Visibility = Visibility.Visible;
+            if (arrowButton != null)
+                arrowButton.Visibility = Visibility.Visible;
             //--
 
             // Insert before separator
@@ -341,7 +342,7 @@ namespace Aimmy2.Controls
                     LogManager.Log(LogLevel.Info, $"AI 焦点已切换至显示器 {e.DisplayIndex + 1} ({e.Bounds.Width}x{e.Bounds.Height})", true);
                     UpdateDisplayRelatedSettings(e);
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                 }
             });

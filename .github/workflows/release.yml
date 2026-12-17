@@ -11,7 +11,7 @@ permissions:
 jobs:
   publish-release:
     name: Publish Release
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,14 +27,59 @@ jobs:
             exit 1
           fi
 
-      - name: Package configs and patterns
-        shell: bash
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish Windows x64 binary
+        shell: pwsh
+        run: |
+          dotnet publish src/Aimmy2/Aimmy2.csproj -c Release -r win-x64 --self-contained false -o dist/_publish
+
+      - name: Stage and package release archives
+        shell: pwsh
         env:
           TAG_NAME: ${{ github.ref_name }}
         run: |
-          mkdir -p dist
-          zip -r "dist/Aimmy-CN-configs-${TAG_NAME}.zip" README.md CHANGELOG.md bin/
-          (cd dist && sha256sum "Aimmy-CN-configs-${TAG_NAME}.zip" > configs-SHA256SUMS.txt)
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+          $stageApp = 'dist/_stage_app'
+          $stageCfg = 'dist/_stage_configs'
+          New-Item -ItemType Directory -Path $stageApp -Force | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $stageApp 'bin\models') -Force | Out-Null
+          New-Item -ItemType Directory -Path $stageCfg -Force | Out-Null
+
+          # Copy published binaries, stripping .pdb debug symbols and non-x64 runtimes
+          Copy-Item 'dist/_publish/*' $stageApp -Recurse -Force
+          Get-ChildItem $stageApp -Recurse -Filter '*.pdb' | Remove-Item -Force
+          foreach ($rt in @('win-arm64', 'browser')) {
+            $rtPath = Join-Path $stageApp "runtimes\$rt"
+            if (Test-Path $rtPath) { Remove-Item -Recurse -Force $rtPath }
+          }
+
+          # Copy docs and bin configs/patterns
+          Copy-Item 'README.md', 'CHANGELOG.md' $stageApp -Force
+          Copy-Item 'bin/configs', 'bin/patterns', 'bin/labels' (Join-Path $stageApp 'bin') -Recurse -Force
+          Copy-Item 'bin/*.cfg' (Join-Path $stageApp 'bin') -Force
+          "Extract Aimmy-CN-models-$env:TAG_NAME.zip into the root folder so .onnx files are placed here.`r`n" | Set-Content (Join-Path $stageApp 'bin\models\README.txt') -Encoding UTF8
+
+          # Also stage lightweight configs-only archive
+          Copy-Item 'README.md', 'CHANGELOG.md' $stageCfg -Force
+          Copy-Item 'bin' $stageCfg -Recurse -Force
+
+          $appZip = "dist/Aimmy-CN-$env:TAG_NAME-win-x64.zip"
+          $cfgZip = "dist/Aimmy-CN-configs-$env:TAG_NAME.zip"
+          [System.IO.Compression.ZipFile]::CreateFromDirectory($stageApp, $appZip)
+          [System.IO.Compression.ZipFile]::CreateFromDirectory($stageCfg, $cfgZip)
+
+          $h1 = (Get-FileHash $appZip -Algorithm SHA256).Hash.ToLower()
+          $h2 = (Get-FileHash $cfgZip -Algorithm SHA256).Hash.ToLower()
+          @(
+            "$h1  Aimmy-CN-$env:TAG_NAME-win-x64.zip",
+            "$h2  Aimmy-CN-configs-$env:TAG_NAME.zip"
+          ) | Set-Content 'dist/SHA256SUMS.txt' -Encoding UTF8
 
       - name: Create or update GitHub Release
         shell: bash
@@ -42,8 +87,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ github.ref_name }}
         run: |
+          appZip="dist/Aimmy-CN-${TAG_NAME}-win-x64.zip"
+          cfgZip="dist/Aimmy-CN-configs-${TAG_NAME}.zip"
+          sums="dist/SHA256SUMS.txt"
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" "dist/Aimmy-CN-configs-${TAG_NAME}.zip" "dist/configs-SHA256SUMS.txt" --clobber
+            gh release upload "$TAG_NAME" "$appZip" "$cfgZip" "$sums" --clobber
           else
-            gh release create "$TAG_NAME" "dist/Aimmy-CN-configs-${TAG_NAME}.zip" "dist/configs-SHA256SUMS.txt" --title "$TAG_NAME" --generate-notes
+            gh release create "$TAG_NAME" "$appZip" "$cfgZip" "$sums" --title "$TAG_NAME" --generate-notes
           fi

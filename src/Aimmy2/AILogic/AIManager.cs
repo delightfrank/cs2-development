@@ -515,7 +515,7 @@ namespace Aimmy2.AILogic
                         //int maxClassId = -1;
                         foreach (var item in data)
                         {
-                            if (int.TryParse(item.Key, out int classId) && item.Value.Type == JTokenType.String)
+                            if (int.TryParse(item.Key, out int classId) && item.Value != null && item.Value.Type == JTokenType.String)
                             {
                                 _modelClasses[classId] = item.Value.ToString();
                             }
