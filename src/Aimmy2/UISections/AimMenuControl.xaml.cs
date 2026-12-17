@@ -17,8 +17,8 @@ namespace Aimmy2.Controls
     public partial class AimMenuControl : UserControl
     {
         //--
-        UISections.ColorPicker colorPickerInstance = null;
-        UISections.ColorPicker fovColorPickerInstance = null;
+        UISections.ColorPicker? colorPickerInstance = null;
+        UISections.ColorPicker? fovColorPickerInstance = null;
         //--
         private MainWindow? _mainWindow;
         private bool _isInitialized;
@@ -186,7 +186,8 @@ namespace Aimmy2.Controls
                             else
                             {
                                 Dictionary.toggleState["Aim Assist"] = true;
-                                _mainWindow.UpdateToggleUI(uiManager.T_AimAligner, true);
+                                if (uiManager.T_AimAligner != null)
+                                    _mainWindow.UpdateToggleUI(uiManager.T_AimAligner, true);
                             }
                         }
                     };

@@ -49,7 +49,7 @@ namespace Other
                     return false;
                 }
 
-                string ghubfilepath = process.MainModule.FileName;
+                string? ghubfilepath = process.MainModule?.FileName;
                 if (ghubfilepath == null)
                 {
                     LogManager.Log(LogManager.LogLevel.Error, "发生错误，请以管理员身份运行后重试。", true);
@@ -58,7 +58,7 @@ namespace Other
 
                 FileVersionInfo versionInfo = FileVersionInfo.GetVersionInfo(ghubfilepath);
 
-                if (!versionInfo.ProductVersion.Contains("2021"))
+                if (string.IsNullOrEmpty(versionInfo.ProductVersion) || !versionInfo.ProductVersion.Contains("2021"))
                 {
                     ShowLGHubImproperInstallMessage();
                     return false;

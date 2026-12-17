@@ -242,7 +242,7 @@ namespace Aimmy2
                     {
                         ThemeManager.SetThemeColor(colorString);
                     }
-                    catch (Exception ex)
+                    catch (Exception)
                     {
                     }
                 }
@@ -357,7 +357,7 @@ namespace Aimmy2
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
             }
         }
@@ -379,7 +379,7 @@ namespace Aimmy2
                 {
                     var fm = _fileManager.Value;
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                 }
             }

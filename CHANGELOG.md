@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - One-click installer/updater script (`scripts/install.ps1`) with SHA256 verification.
 
 ### Changed
+- Eliminated all remaining C# compiler and nullable reference warnings across UI, Theme, StreamGuard, and utility classes (0 CS warnings).
 - Aligned `System.Management` package to `8.0.0` for `net8.0-windows` and resolved core nullable/unused-variable compiler warnings (`AIManager`, `CaptureManager`, `MouseManager`, `ddxoftMouse`, `UI`, `MainWindow`, `SettingsMenuControl`).
 - Upgraded `.github/workflows/release.yml` to automatically build and publish `Aimmy-CN-<tag>-win-x64.zip` alongside `Aimmy-CN-configs-<tag>.zip` and `SHA256SUMS.txt`.
 - Aligned `CS2_SmoothLock.cfg` (`Sticky Aim Threshold: 85`) with `README.md` and added missing RCS fields.
