@@ -174,7 +174,8 @@ namespace Aimmy2.Controls
             {
                 try
                 {
-                    var path = Path.Combine(Directory.GetCurrentDirectory(), "bin", clickedButton.Tag.ToString());
+                    var tag = clickedButton.Tag?.ToString() ?? string.Empty;
+                    var path = Path.Combine(Directory.GetCurrentDirectory(), "bin", tag);
                     if (Directory.Exists(path))
                     {
                         Process.Start("explorer.exe", path);
