@@ -11,7 +11,7 @@
 *.zip
 *.7z
 *.rar
-dist/
+/dist/
 build/
 out/
 runtimes/
