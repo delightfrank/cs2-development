@@ -728,7 +728,6 @@ namespace Aimmy2.Other
 
                         if (hit == null || hit.VisualHit == menu)
                         {
-                            forceClose = true;
                             menu.IsOpen = false;
                         }
                     }
