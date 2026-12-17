@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Modularized `MainWindow.xaml.cs` (1,269 lines) into cohesive partial files: `MainWindow.xaml.cs` (lifecycle & initialization), `MainWindow.Actions.cs` (menu, toggles, keybinds & UI effects), and `MainWindow.Configuration.cs` (config loading & sync).
+- Converged default `Mouse Movement Method` from legacy `Mouse Event` to standard `SendInput` across `Dictionary.cs` and all preset configs.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added
