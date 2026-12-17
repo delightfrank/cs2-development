@@ -226,7 +226,7 @@ namespace AILogic
             using var dxgiTexture = _sharedTexture.QueryInterface<IDXGIResource1>();
             using var textureHandle = new SafeFileHandle(dxgiTexture.CreateSharedHandle(null,
                 Vortice.DXGI.SharedResourceFlags.Read | Vortice.DXGI.SharedResourceFlags.Write, null), true);
-            using var fenceHandle = new SafeFileHandle(_sharedFence.CreateSharedHandle(null, null), true);
+            using var fenceHandle = new SafeFileHandle(_sharedFence.CreateSharedHandle(null, null!), true);
             context.BindSharedResources(textureHandle.DangerousGetHandle(), fenceHandle.DangerousGetHandle());
             _boundContext = context;
             _sharedSize = size;

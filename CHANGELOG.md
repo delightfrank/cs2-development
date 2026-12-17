@@ -15,10 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - One-click installer/updater script (`scripts/install.ps1`) with SHA256 verification.
 
 ### Changed
+- Aligned `System.Management` package to `8.0.0` for `net8.0-windows` and resolved core nullable/unused-variable compiler warnings (`AIManager`, `CaptureManager`, `MouseManager`, `ddxoftMouse`, `UI`, `MainWindow`, `SettingsMenuControl`).
+- Upgraded `.github/workflows/release.yml` to automatically build and publish `Aimmy-CN-<tag>-win-x64.zip` alongside `Aimmy-CN-configs-<tag>.zip` and `SHA256SUMS.txt`.
 - Aligned `CS2_SmoothLock.cfg` (`Sticky Aim Threshold: 85`) with `README.md` and added missing RCS fields.
 - Cleaned float precision artifacts (`NMS IoU Threshold: 0.55`) and reset `bin/toggles.cfg` debug flags to `false`.
 
 ### Removed
+- Removed duplicate `src/Aimmy2/Aimmy2.sln` (keeping `src/Aimmy2.sln`).
 - Untracked machine-specific `bin/performance-helper.cfg` and added it to `.gitignore`.
 
 ## [1.0.0] - 2026-12-17

@@ -46,8 +46,8 @@ namespace InputLogic
                     mouseUpAction = () => RZMouse.mouse_click(0);
                     break;
                 case "ddxoft Virtual Input Driver":
-                    mouseDownAction = () => DdxoftMain.ddxoftInstance.btn!(1);
-                    mouseUpAction = () => DdxoftMain.ddxoftInstance.btn(2);
+                    mouseDownAction = () => DdxoftMain.ddxoftInstance.btn?.Invoke(1);
+                    mouseUpAction = () => DdxoftMain.ddxoftInstance.btn?.Invoke(2);
                     break;
                 default:
                     mouseDownAction = () => mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0);
@@ -99,7 +99,7 @@ namespace InputLogic
                     break;
 
                 case "ddxoft Virtual Input Driver":
-                    DdxoftMain.ddxoftInstance.movR!(dx, dy);
+                    DdxoftMain.ddxoftInstance.movR?.Invoke(dx, dy);
                     break;
 
                 default:
