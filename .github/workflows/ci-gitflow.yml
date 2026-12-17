@@ -65,3 +65,72 @@ jobs:
             fi
           done < <(git ls-files -z)
           exit $fail
+
+      - name: Validate JSON configs and weapon pattern CSVs
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob
+          import json
+          import re
+          import sys
+
+          required_preset_keys = [
+              "Suggested Model",
+              "FOV Size",
+              "Sticky Aim Threshold",
+              "NMS IoU Threshold",
+              "Image Size",
+              "Target Class",
+              "RCS Game Sensitivity",
+              "RCS Weapon",
+          ]
+
+          errors = []
+          for cfg in sorted(glob.glob("bin/**/*.cfg", recursive=True)):
+              try:
+                  with open(cfg, "r", encoding="utf-8-sig") as f:
+                      data = json.load(f)
+              except Exception as exc:
+                  errors.append(f"Invalid JSON in {cfg}: {exc}")
+                  continue
+              if cfg.startswith("bin/configs/"):
+                  for key in required_preset_keys:
+                      if key not in data:
+                          errors.append(f"Missing required key '{key}' in {cfg}")
+
+          pattern_re = re.compile(r"^-?\d+(\.\d+)?,-?\d+(\.\d+)?,\d+(\.\d+)?$")
+          for csv_file in sorted(glob.glob("bin/patterns/*.csv")):
+              with open(csv_file, "r", encoding="utf-8-sig") as f:
+                  lines = [line.strip() for line in f if line.strip()]
+              if not lines:
+                  errors.append(f"Empty pattern file: {csv_file}")
+                  continue
+              for idx, line in enumerate(lines, start=1):
+                  if not pattern_re.match(line):
+                      errors.append(f"Invalid pattern row in {csv_file}:{idx}: {line}")
+
+          if errors:
+              for err in errors:
+                  print(f"::error::{err}")
+              sys.exit(1)
+          print("All JSON configs and weapon pattern CSVs are valid.")
+          PY
+
+  build-dotnet:
+    name: Build (.NET 8 Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore src/Aimmy2/Aimmy2.csproj
+
+      - name: Build Release
+        run: dotnet build src/Aimmy2/Aimmy2.csproj -c Release --no-restore

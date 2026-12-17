@@ -11,7 +11,7 @@
 *.zip
 *.7z
 *.rar
-dist/
+/dist/
 build/
 out/
 runtimes/
@@ -20,6 +20,7 @@ _tmp_extract/
 # Logs & Runtime Files
 *.log
 debug.txt
+bin/performance-helper.cfg
 
 # OS & IDE
 .DS_Store
@@ -27,3 +28,9 @@ Thumbs.db
 .vs/
 .vscode/
 .idea/
+
+# .NET Source Build Artifacts
+src/**/bin/
+src/**/obj/
+*.user
+*.suo
