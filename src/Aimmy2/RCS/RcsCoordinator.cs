@@ -220,7 +220,7 @@ internal sealed class RcsCoordinator : IDisposable
                 if (!needTracking)
                 {
                     ClearSprayState();
-                    Thread.Sleep(5);
+                    Thread.Sleep(50);
                     continue;
                 }
 
@@ -228,7 +228,7 @@ internal sealed class RcsCoordinator : IDisposable
                 if (string.IsNullOrEmpty(activeWeapon))
                 {
                     ClearSprayState();
-                    Thread.Sleep(5);
+                    Thread.Sleep(20);
                     continue;
                 }
 

@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -19,9 +20,13 @@ internal readonly record struct GsiState(
 internal sealed class Cs2GsiService : IDisposable
 {
     internal const int DefaultPort = 59873;
+    private const int ClientIoTimeoutMs = 2000;
     private const string ConfigFileName = "gamestate_integration_rcs.cfg";
+    private static readonly byte[] OkResponse =
+        "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\nConnection: close\r\n\r\nOK"u8.ToArray();
 
     private readonly int _port;
+    private readonly SemaphoreSlim _clientSlots = new(8, 8);
     private TcpListener? _listener;
     private CancellationTokenSource? _cts;
     private Task? _acceptTask;
@@ -59,12 +64,14 @@ internal sealed class Cs2GsiService : IDisposable
             LogManager.Log(LogManager.LogLevel.Warning,
                 $"[RCS] GSI 端口 {_port} 占用或启动失败（若同时开了原版 Artanis-RCS 请先关闭）: {ex.Message}", true, 5000);
             Stop();
+        _clientSlots.Dispose();
             return false;
         }
         catch (Exception ex)
         {
             LogManager.Log(LogManager.LogLevel.Warning, $"[RCS] GSI 启动失败: {ex.Message}");
             Stop();
+        _clientSlots.Dispose();
             return false;
         }
     }
@@ -96,6 +103,11 @@ internal sealed class Cs2GsiService : IDisposable
             try
             {
                 TcpClient client = await _listener.AcceptTcpClientAsync(token).ConfigureAwait(false);
+                if (!_clientSlots.Wait(0))
+                {
+                    client.Dispose();
+                    continue;
+                }
                 _ = Task.Run(() => HandleClientAsync(client, token), token);
             }
             catch (OperationCanceledException)
@@ -120,22 +132,24 @@ internal sealed class Cs2GsiService : IDisposable
 
     private async Task HandleClientAsync(TcpClient client, CancellationToken token)
     {
+        byte[] buf = ArrayPool<byte>.Shared.Rent(4096);
         using (client)
         {
             try
             {
-                client.ReceiveTimeout = 2000;
-                client.SendTimeout = 2000;
+                using var ioCts = CancellationTokenSource.CreateLinkedTokenSource(token);
+                ioCts.CancelAfter(ClientIoTimeoutMs);
+                CancellationToken ioToken = ioCts.Token;
+
                 await using NetworkStream stream = client.GetStream();
 
-                var headerBytes = new MemoryStream(1024);
-                var buf = new byte[4096];
+                using var headerBytes = new MemoryStream(1024);
                 int headerEnd = -1;
                 int buffered = 0;
 
                 while (headerEnd < 0 && headerBytes.Length < 65536)
                 {
-                    int read = await stream.ReadAsync(buf, token).ConfigureAwait(false);
+                    int read = await stream.ReadAsync(buf, ioToken).ConfigureAwait(false);
                     if (read <= 0)
                         return;
 
@@ -166,7 +180,7 @@ internal sealed class Cs2GsiService : IDisposable
                     int offset = copied;
                     while (offset < contentLength)
                     {
-                        int read = await stream.ReadAsync(bodyBytes.AsMemory(offset, contentLength - offset), token)
+                        int read = await stream.ReadAsync(bodyBytes.AsMemory(offset, contentLength - offset), ioToken)
                             .ConfigureAwait(false);
                         if (read <= 0)
                             break;
@@ -176,15 +190,19 @@ internal sealed class Cs2GsiService : IDisposable
                     jsonBody = Encoding.UTF8.GetString(bodyBytes, 0, offset);
                 }
 
-                byte[] response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\nConnection: close\r\n\r\nOK"u8.ToArray();
-                await stream.WriteAsync(response, token).ConfigureAwait(false);
+                await stream.WriteAsync(OkResponse, ioToken).ConfigureAwait(false);
 
                 if (!string.IsNullOrWhiteSpace(jsonBody))
                     ProcessGsiPayload(jsonBody);
             }
             catch
             {
-                // Ignore transient client disconnects
+                // Ignore transient client disconnects or IO timeouts
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(buf);
+                try { _clientSlots.Release(); } catch (ObjectDisposedException) { }
             }
         }
     }
@@ -353,5 +371,6 @@ internal sealed class Cs2GsiService : IDisposable
         if (_disposed) return;
         _disposed = true;
         Stop();
+        _clientSlots.Dispose();
     }
 }

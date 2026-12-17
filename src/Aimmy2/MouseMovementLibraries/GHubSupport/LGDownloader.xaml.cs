@@ -105,15 +105,33 @@ namespace Visuality
             {
                 LogManager.Log(LogManager.LogLevel.Info, "Attempting to download LG Hub.", true);
 
-                using HttpClient httpClient = new();
-
                 var tagUrl = clickedButton.Tag?.ToString();
-                if (string.IsNullOrEmpty(tagUrl)) return;
-                var response = await httpClient.GetAsync(new Uri(tagUrl));
-                if (response.IsSuccessStatusCode)
+                if (!Uri.TryCreate(tagUrl, UriKind.Absolute, out var downloadUri) || downloadUri.Scheme != Uri.UriSchemeHttps)
                 {
+                    LogManager.Log(LogManager.LogLevel.Error, "Invalid or non-HTTPS LG Hub download URL.", true);
+                    return;
+                }
+
+                string tmpPath = FilePath + ".tmp";
+                try
+                {
+                    using HttpClient httpClient = new() { Timeout = TimeSpan.FromSeconds(60) };
+                    using var response = await httpClient.GetAsync(downloadUri);
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        LogManager.Log(LogManager.LogLevel.Error, $"LG Hub download failed: {response.StatusCode}", true);
+                        return;
+                    }
+
                     var content = await response.Content.ReadAsByteArrayAsync();
-                    await File.WriteAllBytesAsync(FilePath, content);
+                    await File.WriteAllBytesAsync(tmpPath, content);
+                    File.Move(tmpPath, FilePath, overwrite: true);
+                }
+                catch (Exception ex)
+                {
+                    try { if (File.Exists(tmpPath)) File.Delete(tmpPath); } catch { }
+                    LogManager.Log(LogManager.LogLevel.Error, $"LG Hub download error: {ex.Message}", true);
+                    return;
                 }
                 LogManager.Log(LogManager.LogLevel.Info, "LG Hub has downloaded, attempting to verify legitimacy of the file.", true);
 
