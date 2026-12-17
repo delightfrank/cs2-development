@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Hardened `ADownloadGateway` and `LGDownloader` with HTTPS enforcement, path-traversal protection (`bin/` containment), atomic `.tmp` writes, and crash-safe exception handling.
+- Hardened `GithubManager` with `: IDisposable`, 15s HTTP timeout, and GitHub host allowlist validation.
+- Hardened `Cs2GsiService` with bounded concurrent client slots (`SemaphoreSlim`), true async I/O timeouts (`CancellationTokenSource`), and `ArrayPool<byte>` buffer reuse.
+
+### Changed
+- Reduced `RcsCoordinator` idle CPU wakeups (50ms when disabled, 20ms when no active weapon).
+- Fixed final nullable annotation in `StreamGuardManager.FindParentWindow` call site.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added

@@ -4,13 +4,13 @@ using System.Text.Json;
 
 namespace Aimmy2.Other
 {
-    public class GithubManager
+    public class GithubManager : IDisposable
     {
         private readonly HttpClient httpClient;
 
         public GithubManager()
         {
-            httpClient = new HttpClient();
+            httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
             httpClient.DefaultRequestHeaders.Add("User-Agent", "Aimmy2");
             httpClient.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
         }
@@ -38,7 +38,16 @@ namespace Aimmy2.Other
 
         public async Task<IEnumerable<string?>> FetchGithubFilesAsync(string url)
         {
-            var response = await httpClient.GetAsync(url);
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+                uri.Scheme != Uri.UriSchemeHttps ||
+                !(uri.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase) ||
+                  uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) ||
+                  uri.Host.Equals("raw.githubusercontent.com", StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new ArgumentException($"Blocked untrusted GitHub URL: {url}", nameof(url));
+            }
+
+            using var response = await httpClient.GetAsync(uri);
 
             response.EnsureSuccessStatusCode();
 

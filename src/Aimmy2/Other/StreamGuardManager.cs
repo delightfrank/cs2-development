@@ -241,7 +241,7 @@ namespace Aimmy2.Other
             else if (enable)
             {
                 userControl.Loaded += (s, e) => {
-                    Window delayedWindow = FindParentWindow(userControl);
+                    Window? delayedWindow = FindParentWindow(userControl);
                     if (delayedWindow != null)
                     {
                         ApplyToWindow(delayedWindow, enable);
